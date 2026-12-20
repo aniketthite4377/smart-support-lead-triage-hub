@@ -1,0 +1,203 @@
+<div class="page-container">
+
+  <header class="page-header">
+    <div class="brand">
+      <span class="brand-icon">S</span>
+      <span>Smart Support Hub</span>
+    </div>
+    <span class="system-status">● System Online</span>
+  </header>
+
+  <main class="main-content">
+
+    <section class="intro">
+      <span class="eyebrow">CUSTOMER SUPPORT</span>
+      <h1>How can we help you?</h1>
+      <p>
+        Submit your inquiry below. Our AI-powered support system
+        will analyze your message and help route it to the right team.
+      </p>
+    </section>
+
+    <section class="form-card">
+
+      <div class="card-heading">
+        <h2>Submit an Inquiry</h2>
+        <p>Fill in your details to get started.</p>
+      </div>
+
+      <form
+        [formGroup]="inquiryForm"
+        (ngSubmit)="submitInquiry()"
+        novalidate
+      >
+
+        <div class="form-group">
+          <label for="customerName">Full Name *</label>
+
+          <input
+            id="customerName"
+            type="text"
+            formControlName="customerName"
+            placeholder="Enter your full name"
+          />
+
+          @if (
+            inquiryForm.controls.customerName.touched &&
+            inquiryForm.controls.customerName.hasError('required')
+          ) {
+            <small class="error-text">Name is required.</small>
+          }
+
+          @if (
+            inquiryForm.controls.customerName.hasError('maxlength')
+          ) {
+            <small class="error-text">
+              Name cannot exceed 100 characters.
+            </small>
+          }
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="you@example.com"
+            />
+
+            @if (
+              inquiryForm.controls.email.touched &&
+              inquiryForm.controls.email.hasError('email')
+            ) {
+              <small class="error-text">
+                Enter a valid email address.
+              </small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+
+            <input
+              id="phone"
+              type="tel"
+              formControlName="phone"
+              placeholder="Enter your phone number"
+            />
+          </div>
+
+        </div>
+
+        @if (
+          inquiryForm.hasError('contactRequired') &&
+          (inquiryForm.controls.email.touched ||
+           inquiryForm.controls.phone.touched)
+        ) {
+          <small class="error-text">
+            Please provide at least an email address or phone number.
+          </small>
+        }
+
+        <div class="form-group">
+          <label for="message">Your Message *</label>
+
+          <textarea
+            id="message"
+            formControlName="message"
+            rows="6"
+            placeholder="Describe your question or concern..."
+          ></textarea>
+
+          @if (
+            inquiryForm.controls.message.touched &&
+            inquiryForm.controls.message.hasError('required')
+          ) {
+            <small class="error-text">
+              Please enter your message.
+            </small>
+          }
+
+          <small class="character-count">
+            Maximum 2000 characters.
+          </small>
+        </div>
+
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="isSubmitting"
+        >
+          @if (isSubmitting) {
+            Processing your inquiry...
+          } @else {
+            Submit Inquiry →
+          }
+        </button>
+
+      </form>
+
+      @if (successMessage) {
+        <div class="success-message">
+          {{ successMessage }}
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      @if (submittedInquiry; as inquiry) {
+
+        <div class="result-card">
+
+          <h3>AI Analysis Result</h3>
+
+          <div class="result-item">
+            <span>Inquiry ID</span>
+            <strong>#{{ inquiry.id }}</strong>
+          </div>
+
+          <div class="result-item">
+            <span>Category</span>
+            <strong>{{ inquiry.category }}</strong>
+          </div>
+
+          <div class="result-item">
+            <span>Urgency</span>
+            <strong>{{ inquiry.urgency }}</strong>
+          </div>
+
+          <div class="result-item">
+            <span>Status</span>
+            <strong>{{ inquiry.status }}</strong>
+          </div>
+
+          <div class="result-description">
+            <h4>AI Summary</h4>
+            <p>{{ inquiry.summary }}</p>
+          </div>
+
+          <div class="result-description">
+            <h4>Suggested Reply</h4>
+            <p>{{ inquiry.suggestedReply }}</p>
+          </div>
+
+        </div>
+      }
+
+    </section>
+
+    <footer>
+      Smart Support & Lead Triage Hub
+    </footer>
+
+  </main>
+
+</div>

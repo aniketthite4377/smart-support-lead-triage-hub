@@ -1,0 +1,287 @@
+<div class="dashboard">
+
+  <header class="dashboard-header">
+    <div>
+      <h1>Smart Support Hub</h1>
+      <p>Admin Dashboard</p>
+    </div>
+
+    <button class="refresh-button" (click)="refreshDashboard()">
+      ↻ Refresh
+    </button>
+  </header>
+
+  <main class="dashboard-content">
+
+    <section class="welcome-section">
+      <div>
+        <h2>Inquiry Management</h2>
+        <p>Monitor, classify and manage customer inquiries.</p>
+      </div>
+      <span class="live-indicator">● System Online</span>
+    </section>
+
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <span>Total Inquiries</span>
+        <strong>{{ totalInquiries }}</strong>
+        <small>All customer inquiries</small>
+      </article>
+
+      <article class="stat-card">
+        <span>New Inquiries</span>
+        <strong>{{ newInquiries }}</strong>
+        <small>Awaiting review</small>
+      </article>
+
+      <article class="stat-card">
+        <span>High Urgency</span>
+        <strong>{{ highUrgencyInquiries }}</strong>
+        <small>Require attention</small>
+      </article>
+
+      <article class="stat-card">
+        <span>Resolved</span>
+        <strong>{{ resolvedInquiries }}</strong>
+        <small>Successfully resolved</small>
+      </article>
+
+    </section>
+
+    <section class="inquiry-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Customer Inquiries</h2>
+          <p>View and manage submitted customer messages.</p>
+        </div>
+
+        <span class="record-count">
+          {{ filteredInquiries.length }} records
+        </span>
+      </div>
+
+      <div class="filters">
+
+        <input
+          type="text"
+          placeholder="Search name, email or message..."
+          [value]="searchTerm"
+          (input)="searchTerm = $any($event.target).value"
+        />
+
+        <select
+          [value]="selectedStatus"
+          (change)="selectedStatus = $any($event.target).value"
+        >
+          <option value="ALL">All Statuses</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+
+        <select
+          [value]="selectedCategory"
+          (change)="selectedCategory = $any($event.target).value"
+        >
+          <option value="ALL">All Categories</option>
+          @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+
+      </div>
+
+      @if (isLoading) {
+        <div class="message-state">
+          Loading customer inquiries...
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="error-state">
+          {{ errorMessage }}
+        </div>
+      }
+
+      @if (!isLoading && !errorMessage && filteredInquiries.length === 0) {
+        <div class="message-state">
+          No inquiries found.
+        </div>
+      }
+
+      @if (!isLoading && filteredInquiries.length > 0) {
+
+        <div class="table-container">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Category</th>
+                <th>Urgency</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (inquiry of filteredInquiries; track inquiry.id) {
+
+                <tr>
+
+                  <td>#{{ inquiry.id }}</td>
+
+                  <td>
+                    <strong>{{ inquiry.customerName }}</strong>
+                    <small class="customer-email">
+                      {{ inquiry.email || inquiry.phone || 'No contact' }}
+                    </small>
+                  </td>
+
+                  <td>
+                    <span class="category-badge">
+                      {{ inquiry.category.replace('_', ' ') }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span
+                      class="urgency-badge"
+                      [class.high]="inquiry.urgency === 'HIGH'"
+                      [class.medium]="inquiry.urgency === 'MEDIUM'"
+                      [class.low]="inquiry.urgency === 'LOW'"
+                    >
+                      {{ inquiry.urgency }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <select
+  class="status-select"
+  (change)="changeStatus(inquiry, $event)"
+>
+  @for (status of statuses; track status) {
+    <option
+      [value]="status"
+      [selected]="status === inquiry.status"
+    >
+      {{ status }}
+    </option>
+  }
+</select>
+                  </td>
+
+                  <td>{{ inquiry.createdAt }}</td>
+
+                  <td>
+                    <button
+                      class="view-button"
+                      (click)="viewInquiry(inquiry)"
+                    >
+                      View
+                    </button>
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      }
+
+    </section>
+
+    @if (selectedInquiry; as inquiry) {
+
+      <div class="modal-backdrop" (click)="closeInquiryDetails()">
+
+        <section
+          class="details-modal"
+          (click)="$event.stopPropagation()"
+        >
+
+          <div class="modal-heading">
+            <div>
+              <h2>Inquiry Details</h2>
+              <p>Inquiry #{{ inquiry.id }}</p>
+            </div>
+
+            <button
+              class="close-button"
+              (click)="closeInquiryDetails()"
+            >
+              ×
+            </button>
+          </div>
+
+          <div class="detail-group">
+            <label>Customer Name</label>
+            <p>{{ inquiry.customerName }}</p>
+          </div>
+
+          <div class="detail-group">
+            <label>Email Address</label>
+            <p>{{ inquiry.email || 'Not provided' }}</p>
+          </div>
+
+          <div class="detail-group">
+            <label>Phone Number</label>
+            <p>{{ inquiry.phone || 'Not provided' }}</p>
+          </div>
+
+          <div class="detail-group">
+            <label>Customer Message</label>
+            <p>{{ inquiry.message }}</p>
+          </div>
+
+          <div class="detail-group">
+            <label>AI Summary</label>
+            <p>{{ inquiry.summary }}</p>
+          </div>
+
+          <div class="detail-group">
+            <label>Suggested Reply</label>
+            <p>{{ inquiry.suggestedReply }}</p>
+          </div>
+
+          <div class="detail-group">
+            <label>Category / Urgency</label>
+            <p>{{ inquiry.category }} / {{ inquiry.urgency }}</p>
+          </div>
+
+          <div class="detail-group">
+            <label>Current Status</label>
+            <p>{{ inquiry.status }}</p>
+          </div>
+
+          <button
+            class="close-modal-button"
+            (click)="closeInquiryDetails()"
+          >
+            Close Details
+          </button>
+
+        </section>
+
+      </div>
+
+    }
+
+  </main>
+
+  <footer>
+    Smart Support & Lead Triage Hub
+  </footer>
+
+</div>
